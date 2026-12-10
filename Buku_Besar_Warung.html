@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Buku Warung" />
+  <meta name="theme-color" content="#1D4ED8" />
+  <title>Buku Besar Warung — Catatan Keuangan & Alokasi</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Chart.js for Interactive Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Dynamic PWA Manifest & Apple Touch Icon Setup -->
+  <script>
+    // Membuat ikon aplikasi SVG biru secara dinamis untuk iPhone Home Screen & PWA Manifest
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2563EB"/>
+            <stop offset="100%" stop-color="#1E3A8A"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#g)"/>
+        <rect x="116" y="96" width="280" height="320" rx="28" fill="#ffffff" opacity="0.96"/>
+        <rect x="156" y="152" width="140" height="24" rx="12" fill="#2563EB"/>
+        <rect x="156" y="204" width="200" height="18" rx="9" fill="#93C5FD"/>
+        <rect x="156" y="244" width="170" height="18" rx="9" fill="#93C5FD"/>
+        <circle cx="332" cy="336" r="44" fill="#10B981"/>
+        <path d="M314 336l13 13 24-26" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      // Set Apple Touch Icon
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+
+      // Set Favicon
+      const favicon = document.createElement('link');
+      favicon.rel = 'icon';
+      favicon.href = iconUrl;
+      document.head.appendChild(favicon);
+
+      // Set Web App Manifest
+      const manifest = {
+        name: "Buku Besar Warung",
+        short_name: "Buku Warung",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#EFF6FF",
+        theme_color: "#1D4ED8",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+    })();
+  </script>
+
+  <style>
+    /* Safe area support for iPhone notch and home indicator */
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #bfdbfe;
+      border-radius: 9999px;
+    }
+    /* Smooth view transitions */
+    .tab-view {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased select-none">
+
+  <!-- ==================== 1. PIN LOCK SCREEN ==================== -->
+  <div id="pinScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-brand-700 via-brand-800 to-brand-900 text-white flex flex-col items-center justify-center p-6">
+    <div class="w-full max-w-xs flex flex-col items-center">
+      <div class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center mb-4 shadow-lg border border-white/20">
+        <i class="fa-solid fa-store text-3xl text-white"></i>
+      </div>
+      <h1 class="text-xl font-bold tracking-tight">Buku Besar Warung</h1>
+      <p id="pinSubtitle" class="text-xs text-brand-200 mt-1 mb-6 text-center">Masukkan 4-digit PIN Pemilik Warung</p>
+
+      <!-- PIN Dots -->
+      <div class="flex gap-4 mb-8" id="pinDots">
+        <div class="w-4 h-4 rounded-full border-2 border-white/60 transition-all duration-150"></div>
+        <div class="w-4 h-4 rounded-full border-2 border-white/60 transition-all duration-150"></div>
+        <div class="w-4 h-4 rounded-full border-2 border-white/60 transition-all duration-150"></div>
+        <div class="w-4 h-4 rounded-full border-2 border-white/60 transition-all duration-150"></div>
+      </div>
+
+      <!-- Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-4 w-full max-w-[260px]">
+        <button onclick="enterPinDigit('1')" class="h-16 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-2xl font-semibold transition">1</button>
+        <button onclick="enterPinDigit('2')" class="h-16 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-2xl font-semibold transition">2</button>
+        <button onclick="enterPinDigit('3')" class="h-16 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-2xl font-semibold transition">3</button>
+        <button onclick="enterPinDigit('4')" class="h-16 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-2xl font-semibold transition">4</button>
+        <button onclick="enterPinDigit('5')" class="h-16 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-2xl font-semibold transition">5</button>
+        <button onclick="enterPinDigit('6')" class="h-16 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-2xl font-semibold transition">6</button>
+        <button onclick="enterPinDigit('7')" class="h-16 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-2xl font-semibold transition">7</button>
+        <button onclick="enterPinDigit('8')" class="h-16 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-2xl font-semibold transition">8</button>
+        <button onclick="enterPinDigit('9')" class="h-16 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-2xl font-semibold transition">9</button>
+        <button onclick="clearPin()" class="h-16 rounded-2xl bg-transparent hover:bg-white/10 active:scale-95 text-xs font-medium text-brand-200 transition">Hapus</button>
+        <button onclick="enterPinDigit('0')" class="h-16 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-2xl font-semibold transition">0</button>
+        <button onclick="deletePinDigit()" class="h-16 rounded-2xl bg-transparent hover:bg-white/10 active:scale-95 text-lg text-brand-200 transition">
+          <i class="fa-solid fa-delete-left"></i>
+        </button>
+      </div>
+
+      <p class="text-[11px] text-brand-200/80 mt-6">PIN Bawaan: <span class="font-bold text-white">1234</span> (Bisa diubah di Pengaturan)</p>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[90vw] w-max">
+    <div id="toastContent" class="px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5 bg-slate-900 text-white border border-slate-700">
+      <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toastText">Tersimpan</span>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP CONTAINER ==================== -->
+  <div id="appContainer" class="hidden max-w-lg mx-auto min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-brand-700 to-brand-800 text-white px-5 pt-5 pb-6 rounded-b-3xl shadow-md sticky top-0 z-30">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-lg tracking-tight" id="headerStoreName">Buku Besar Warung</span>
+            <span id="networkBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-medium flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online
+            </span>
+          </div>
+          <p class="text-xs text-brand-200 mt-0.5">Catatan Kas & Alokasi Modal Harian</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openSheetModal()" title="Sinkronisasi Google Sheet" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition relative">
+            <i class="fa-solid fa-table text-sm"></i>
+            <span id="unsyncedDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-400 rounded-full border-2 border-brand-800"></span>
+          </button>
+          <button onclick="lockApp()" title="Kunci Aplikasi" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
+            <i class="fa-solid fa-lock text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Month Filter Bar (Visible on Dashboard & History) -->
+      <div id="monthFilterBar" class="mt-4 flex items-center justify-between bg-white/10 backdrop-blur-sm rounded-2xl p-1.5 border border-white/15">
+        <button onclick="changeMonth(-1)" class="w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center transition">
+          <i class="fa-solid fa-chevron-left text-xs"></i>
+        </button>
+        <div class="flex items-center gap-2">
+          <i class="fa-regular fa-calendar text-brand-200 text-xs"></i>
+          <span id="currentMonthLabel" class="text-sm font-semibold">Desember 2026</span>
+        </div>
+        <button onclick="changeMonth(1)" class="w-8 h-8 rounded-xl hover:bg-white/15 flex items-center justify-center transition">
+          <i class="fa-solid fa-chevron-right text-xs"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: DASHBOARD & REKAP ==================== -->
+    <main id="tab-dashboard" class="tab-view px-4 pt-4 space-y-4 flex-1">
+
+      <!-- Sample Data Banner (if sample data exists) -->
+      <div id="sampleBanner" class="hidden bg-brand-50 border border-brand-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-wand-magic-sparkles text-brand-600 text-sm"></i>
+          <p class="text-xs text-brand-900">Menampilkan <strong>data contoh</strong> agar Anda mudah melihat grafik.</p>
+        </div>
+        <button onclick="clearSampleData()" class="shrink-0 text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-brand-600 text-white hover:bg-brand-700 transition">
+          Hapus Contoh
+        </button>
+      </div>
+
+      <!-- Hero Card: Tabungan Modal Barang (Akumulasi Bulan Ini) -->
+      <div class="bg-gradient-to-br from-brand-600 to-brand-800 rounded-3xl p-5 text-white shadow-lg shadow-brand-600/20 relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10"></div>
+        <div class="absolute -right-2 -bottom-8 w-20 h-20 rounded-full bg-white/5"></div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-brand-100 uppercase tracking-wider">Tabungan Modal & Cadangan Harga</span>
+          <span class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full font-medium" id="dashDaysCount">0 Hari</span>
+        </div>
+        <div class="text-3xl font-extrabold mt-1.5 tracking-tight" id="dashTabunganModal">Rp 0</div>
+        <p class="text-xs text-brand-200 mt-1">Siap untuk tambah barang baru & back up kenaikan harga kulakan</p>
+
+        <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/15">
+          <div>
+            <span class="text-[11px] text-brand-200 block">Total Pemasukan (Omzet)</span>
+            <span class="text-sm font-bold" id="dashPemasukan">Rp 0</span>
+          </div>
+          <div>
+            <span class="text-[11px] text-brand-200 block">Total Pembelanjaan</span>
+            <span class="text-sm font-bold text-amber-200" id="dashPembelanjaan">Rp 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid 4 Pos Alokasi & Laba -->
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Laba Kotor -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="w-8 h-8 rounded-xl bg-blue-50 text-brand-600 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-scale-balanced"></i>
+            </span>
+            <span class="text-[10px] font-semibold text-slate-400">OMZET - BELANJA</span>
+          </div>
+          <p class="text-xs text-slate-500">Total Laba Kotor</p>
+          <p class="text-base font-bold text-slate-800 mt-0.5" id="dashLabaKotor">Rp 0</p>
+        </div>
+
+        <!-- Keuntungan Bersih Pemilik (2% - Prive) -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-wallet"></i>
+            </span>
+            <span class="text-[10px] font-semibold text-emerald-600" id="badgePersenUntung">2% BERSIH</span>
+          </div>
+          <p class="text-xs text-slate-500">Hak Untung Bersih</p>
+          <p class="text-base font-bold text-emerald-600 mt-0.5" id="dashUntungBersih">Rp 0</p>
+          <p class="text-[10px] text-slate-400 mt-0.5" id="dashUntungKotorNote">Sebelum prive: Rp 0</p>
+        </div>
+
+        <!-- Dana Operasional (5%) -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-bolt"></i>
+            </span>
+            <span class="text-[10px] font-semibold text-sky-600" id="badgePersenOps">5% OPS</span>
+          </div>
+          <p class="text-xs text-slate-500">Biaya Operasional</p>
+          <p class="text-base font-bold text-slate-800 mt-0.5" id="dashOperasional">Rp 0</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">Listrik, plastik, bensin</p>
+        </div>
+
+        <!-- Pengeluaran Rumah Tangga (Prive) -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-house-chimney"></i>
+            </span>
+            <span class="text-[10px] font-semibold text-rose-500">PRIVE RUMAH</span>
+          </div>
+          <p class="text-xs text-slate-500">Kebutuhan Rumah</p>
+          <p class="text-base font-bold text-rose-600 mt-0.5" id="dashRumah">Rp 0</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">Memotong hak 2% pemilik</p>
+        </div>
+      </div>
+
+      <!-- Visual Chart Card -->
+      <div class="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Proporsi Alokasi Laba Kotor</h3>
+            <p class="text-[11px] text-slate-400">Pembagian otomatis bulan terpilih</p>
+          </div>
+          <button onclick="switchTab('input')" class="text-xs font-semibold text-brand-600 bg-brand-50 px-3 py-1.5 rounded-xl hover:bg-brand-100 transition">
+            + Catat Hari Ini
+          </button>
+        </div>
+        <div class="h-52 relative flex items-center justify-center">
+          <canvas id="allocationChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Quick Google Sheets Sync Card -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-file-excel"></i>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-800">Backup & Google Sheets</h4>
+            <p class="text-[11px] text-slate-500" id="syncStatusSubtext">Data aman tersimpan offline di HP</p>
+          </div>
+        </div>
+        <button onclick="openSheetModal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          Kelola
+        </button>
+      </div>
+
+    </main>
+
+    <!-- ==================== TAB 2: INPUT HARIAN ==================== -->
+    <main id="tab-input" class="tab-view hidden px-4 pt-4 space-y-4 flex-1">
+      <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-800" id="formTitle">Catat Keuangan Harian</h2>
+            <p class="text-xs text-slate-400">Alokasi dihitung otomatis saat Anda mengetik</p>
+          </div>
+          <button id="cancelEditBtn" onclick="resetForm()" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">
+            Batal Edit
+          </button>
+        </div>
+
+        <form id="ledgerForm" onsubmit="saveTransaction(event)" class="space-y-4">
+          <input type="hidden" id="editId" value="" />
+
+          <!-- Tanggal -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tanggal Pencatatan</label>
+            <input type="date" id="inputDate" required class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-brand-600 focus:bg-white transition" />
+          </div>
+
+          <!-- Total Pemasukan / Omzet Kotor -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+              Total Pemasukan / Omzet Harian <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">Rp</span>
+              <input type="text" inputmode="numeric" id="inputPemasukan" placeholder="0" required oninput="formatCurrencyInput(this); updateLivePreview();"
+                class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-base font-bold text-brand-700 focus:outline-none focus:border-brand-600 focus:bg-white transition" />
+            </div>
+          </div>
+
+          <!-- Pembelanjaan Harian / Kulakan -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+              Pembelanjaan Harian / Kulakan Barang <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">Rp</span>
+              <input type="text" inputmode="numeric" id="inputPembelanjaan" placeholder="0" required oninput="formatCurrencyInput(this); updateLivePreview();"
+                class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-base font-bold text-slate-800 focus:outline-none focus:border-brand-600 focus:bg-white transition" />
+            </div>
+          </div>
+
+          <!-- Pengeluaran Rumah Tangga / Prive -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">
+              Kebutuhan Rumah Tangga (Ambil di Warung)
+            </label>
+            <p class="text-[11px] text-slate-400 mb-1.5">Opsional — akan otomatis memotong jatah keuntungan bersih pemilik (2%).</p>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">Rp</span>
+              <input type="text" inputmode="numeric" id="inputRumah" placeholder="0" oninput="formatCurrencyInput(this); updateLivePreview();"
+                class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-base font-bold text-rose-600 focus:outline-none focus:border-brand-600 focus:bg-white transition" />
+            </div>
+          </div>
+
+          <!-- Catatan -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Catatan Tambahan (Opsional)</label>
+            <input type="text" id="inputCatatan" placeholder="Contoh: Kulakan beras & minyak naik harga, ambil sabun rumah..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-brand-600 focus:bg-white transition" />
+          </div>
+
+          <!-- LIVE PREVIEW KALKULASI PEMISAHAN DANA -->
+          <div class="bg-brand-50/80 border border-brand-200 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-brand-200/70 pb-2">
+              <span class="text-xs font-bold text-brand-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-calculator text-brand-600"></i> Rincian Pemisahan Otomatis
+              </span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700" id="previewBaseLabel">Basis Rp 750.000</span>
+            </div>
+
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-600">Laba Kotor (Omzet - Belanja):</span>
+              <span class="font-bold text-slate-900" id="prevLabaKotor">Rp 0</span>
+            </div>
+
+            <div id="prevWarningBox" class="hidden text-[11px] bg-amber-100/80 text-amber-800 px-2.5 py-1.5 rounded-lg border border-amber-200">
+              <i class="fa-solid fa-circle-info mr-1"></i> <span id="prevWarningText"></span>
+            </div>
+
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-600">Jatah Keuntungan Pemilik (<span id="prevPctUntung">2</span>%):</span>
+              <span class="font-semibold text-emerald-700" id="prevUntungKotor">Rp 0</span>
+            </div>
+
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-600">Sisa Untung Bersih (Setelah Potong Rumah):</span>
+              <span class="font-bold text-emerald-600" id="prevUntungBersih">Rp 0</span>
+            </div>
+
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-600">Biaya Operasional Warung (<span id="prevPctOps">5</span>%):</span>
+              <span class="font-semibold text-sky-700" id="prevOperasional">Rp 0</span>
+            </div>
+
+            <div class="pt-2 border-t border-brand-200/70 flex justify-between items-center">
+              <div>
+                <span class="text-xs font-bold text-brand-900 block">Tabungan Modal & Cadangan:</span>
+                <span class="text-[10px] text-brand-700" id="prevTabunganFormula">Sisa alokasi + selisih laba kotor</span>
+              </div>
+              <span class="text-base font-extrabold text-brand-700" id="prevTabungan">Rp 0</span>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span id="submitBtnText">Simpan Catatan Hari Ini</span>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 3: RIWAYAT TRANSAKSI ==================== -->
+    <main id="tab-history" class="tab-view hidden px-4 pt-4 space-y-3 flex-1">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">Riwayat Buku Besar</h2>
+          <p class="text-xs text-slate-400">Ketuk edit jika ingin merevisi catatan</p>
+        </div>
+        <button onclick="exportToCSV()" class="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl hover:bg-emerald-100 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-download"></i> Unduh Excel/CSV
+        </button>
+      </div>
+
+      <!-- Search Box -->
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <input type="text" id="searchHistory" oninput="renderHistoryList()" placeholder="Cari tanggal atau catatan..."
+          class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-brand-600" />
+      </div>
+
+      <!-- List Container -->
+      <div id="historyList" class="space-y-3 pb-4">
+        <!-- Populated by JS -->
+      </div>
+    </main>
+
+    <!-- ==================== TAB 4: KALKULATOR PAJAK & ZAKAT ==================== -->
+    <main id="tab-tax" class="tab-view hidden px-4 pt-4 space-y-4 flex-1">
+      <!-- Info Header -->
+      <div class="bg-gradient-to-r from-brand-700 to-brand-800 text-white p-4 rounded-3xl shadow-sm">
+        <h2 class="text-base font-bold flex items-center gap-2">
+          <i class="fa-solid fa-hand-holding-heart text-brand-200"></i> Simulasi Pajak UMKM & Zakat
+        </h2>
+        <p class="text-xs text-brand-100 mt-1">Dihitung otomatis dari data pembukuan warung Anda tahun berjalan (<span id="taxYearLabel">2026</span>).</p>
+      </div>
+
+      <!-- 1. PAJAK UMKM (PPh Final 0.5%) -->
+      <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-blue-50 text-brand-600 flex items-center justify-center">
+              <i class="fa-solid fa-landmark"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">Pajak UMKM (PPh Final 0,5%)</h3>
+              <p class="text-[11px] text-slate-400">Sesuai PP No. 55 Tahun 2022 (WP Pribadi)</p>
+            </div>
+          </div>
+          <span id="taxStatusBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            BEBAS PAJAK
+          </span>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-3.5 space-y-2 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Omzet Bulan Terpilih:</span>
+            <span class="font-bold text-slate-800" id="taxMonthOmzet">Rp 0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Akumulasi Omzet Tahun Ini:</span>
+            <span class="font-bold text-slate-800" id="taxYearOmzet">Rp 0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Batas Omzet Tidak Kena Pajak:</span>
+            <span class="font-semibold text-brand-600">Rp 500.000.000 / tahun</span>
+          </div>
+          <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
+            <span class="font-bold text-slate-700">Estimasi Setoran Pajak Bulan Ini:</span>
+            <span class="text-base font-extrabold text-brand-700" id="taxAmountDue">Rp 0</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          <i class="fa-solid fa-circle-info text-brand-500 mr-1"></i>
+          Bagi pemilik warung perorangan, omzet sampai dengan <strong>Rp 500 juta dalam 1 tahun pajak</strong> tidak dikenai PPh Final 0,5%. Jika melewati Rp 500 juta, pajak 0,5% dihitung dari kelebihan omzet.
+        </p>
+      </div>
+
+      <!-- 2. ZAKAT PERDAGANGAN / MAL (2.5%) -->
+      <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i class="fa-solid fa-mosque"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">Zakat Perdagangan (2,5%)</h3>
+              <p class="text-[11px] text-slate-400">Nisab setara 85 gram emas per tahun</p>
+            </div>
+          </div>
+          <span id="zakatStatusBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+            BELUM NISAB
+          </span>
+        </div>
+
+        <!-- Input Harga Emas -->
+        <div class="flex items-center justify-between gap-3 bg-emerald-50/60 border border-emerald-100 p-3 rounded-2xl">
+          <label class="text-xs font-semibold text-emerald-900">Harga Emas / gram saat ini:</label>
+          <div class="relative w-36">
+            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-700">Rp</span>
+            <input type="text" inputmode="numeric" id="goldPriceInput" value="1.500.000" oninput="formatCurrencyInput(this); calculateTaxAndZakat();"
+              class="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-right text-emerald-900 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-3.5 space-y-2 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Nisab Zakat (85 gr Emas):</span>
+            <span class="font-bold text-slate-800" id="zakatNisabValue">Rp 127.500.000</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Akumulasi Tabungan Modal + Untung:</span>
+            <span class="font-bold text-emerald-700" id="zakatTotalAsset">Rp 0</span>
+          </div>
+          <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
+            <span class="font-bold text-slate-700">Estimasi Zakat Mal (2,5%):</span>
+            <span class="text-base font-extrabold text-emerald-600" id="zakatAmountDue">Rp 0</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          <i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i>
+          Zakat perdagangan wajib dikeluarkan sebesar <strong>2,5%</strong> apabila total modal berputar + keuntungan bersih sudah mencapai Nisab (85g emas) dan tersimpan selama 1 tahun (Haul). Anda juga bisa menyisihkannya setiap bulan untuk sedekah/zakat dicicil.
+        </p>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 5: PENGATURAN & PANDUAN IPHONE ==================== -->
+    <main id="tab-settings" class="tab-view hidden px-4 pt-4 space-y-4 flex-1">
+
+      <!-- Aturan Alokasi Dana -->
+      <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800">Pengaturan Rumus Alokasi Harian</h3>
+          <p class="text-xs text-slate-400">Sesuaikan nominal patokan & persentase pembagian warung Anda</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Warung Anda</label>
+          <input type="text" id="setStoreName" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Patokan Pemisahan Laba Kotor Harian (Rp)</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+            <input type="text" inputmode="numeric" id="setBaseAmount" oninput="formatCurrencyInput(this)"
+              class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-brand-700" />
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1">Default: Rp 750.000. Jika laba kotor melebihi angka ini, kelebihannya otomatis masuk ke Tabungan Modal.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Keuntungan Pemilik (%)</label>
+            <input type="number" step="0.1" id="setOwnerPct" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Biaya Operasional (%)</label>
+            <input type="number" step="0.1" id="setOpsPct" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-sky-600" />
+          </div>
+        </div>
+
+        <button onclick="saveSettings()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition shadow-md shadow-brand-600/20">
+          Simpan Pengaturan Alokasi
+        </button>
+      </div>
+
+      <!-- Keamanan PIN -->
+      <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-800">Keamanan PIN Pribadi</h3>
+        <div class="flex gap-2">
+          <input type="password" inputmode="numeric" maxlength="4" id="newPinInput" placeholder="PIN Baru (4 Angka)"
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold tracking-widest text-center" />
+          <button onclick="changePin()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">
+            Ubah PIN
+          </button>
+        </div>
+      </div>
+
+      <!-- Panduan Pasang di Layar Utama iPhone -->
+      <div class="bg-brand-50 border border-brand-200 p-5 rounded-3xl space-y-2.5">
+        <h3 class="text-sm font-bold text-brand-900 flex items-center gap-2">
+          <i class="fa-brands fa-apple text-lg"></i> Cara Buat Ikon di Layar Utama iPhone
+        </h3>
+        <ol class="text-xs text-brand-800 space-y-1.5 list-decimal list-inside leading-relaxed">
+          <li>Buka halaman web app ini menggunakan browser <strong>Safari</strong> di iPhone Anda.</li>
+          <li>Ketuk ikon <strong>Bagikan (Share)</strong> <i class="fa-solid fa-arrow-up-from-bracket mx-0.5"></i> di bagian bawah layar Safari.</li>
+          <li>Gulir ke bawah dan pilih <strong>"Tambah ke Layar Utama" (Add to Home Screen)</strong>.</li>
+          <li>Ketuk <strong>Tambah (Add)</strong>. Ikon biru <em>Buku Warung</em> akan muncul di layar utama iPhone dan bisa dibuka kapan saja tanpa internet!</li>
+        </ol>
+      </div>
+
+    </main>
+
+    <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="bottom-nav fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30">
+      <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center gap-1 text-brand-600 transition">
+          <i class="fa-solid fa-chart-pie text-lg"></i>
+          <span class="text-[10px] font-bold">Rekap</span>
+        </button>
+        <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition">
+          <i class="fa-solid fa-book-open text-lg"></i>
+          <span class="text-[10px] font-medium">Riwayat</span>
+        </button>
+        <button onclick="switchTab('input')" id="nav-input" class="nav-btn flex flex-col items-center justify-center -mt-4">
+          <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/35 flex items-center justify-center text-xl active:scale-95 transition">
+            <i class="fa-solid fa-plus"></i>
+          </div>
+          <span class="text-[10px] font-bold text-brand-600 mt-1">Catat</span>
+        </button>
+        <button onclick="switchTab('tax')" id="nav-tax" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition">
+          <i class="fa-solid fa-scale-unbalanced text-lg"></i>
+          <span class="text-[10px] font-medium">Pajak/Zakat</span>
+        </button>
+        <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition">
+          <i class="fa-solid fa-gear text-lg"></i>
+          <span class="text-[10px] font-medium">Atur</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- ==================== MODAL: GOOGLE SHEETS SYNC ==================== -->
+  <div id="sheetModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i class="fa-solid fa-table"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Koneksi Google Sheets</h3>
+            <p class="text-[11px] text-slate-400">Simpan otomatis ke Google Drive / Sheet pribadi</p>
+          </div>
+        </div>
+        <button onclick="closeSheetModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Opsi 1: Export CSV -->
+      <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 flex items-center justify-between gap-3">
+        <div>
+          <h4 class="text-xs font-bold text-slate-800">1. Unduh File CSV / Excel</h4>
+          <p class="text-[11px] text-slate-500">Bisa langsung dibuka & diimpor ke Google Sheets kapan saja.</p>
+        </div>
+        <button onclick="exportToCSV()" class="shrink-0 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+          <i class="fa-solid fa-file-csv mr-1"></i> Unduh
+        </button>
+      </div>
+
+      <!-- Opsi 2: Webhook Google Apps Script -->
+      <div class="space-y-2.5">
+        <h4 class="text-xs font-bold text-slate-800">2. Sinkronisasi Otomatis ke Google Sheet (Cloud)</h4>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          Tempelkan <strong>URL Web App Google Apps Script</strong> Anda di bawah ini. Saat iPhone terhubung internet, setiap catatan baru akan otomatis terkirim ke baris Google Sheet Anda.
+        </p>
+
+        <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-brand-600" />
+
+        <div class="flex gap-2">
+          <button onclick="saveWebhookUrl()" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
+            Simpan URL
+          </button>
+          <button onclick="syncAllToGoogleSheet()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-rotate"></i> Kirim Semua Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Panduan Copy Kode Apps Script -->
+      <div class="bg-brand-50 border border-brand-200 rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-brand-900">Kode Google Apps Script (Sekali Pasang)</span>
+          <button onclick="copyAppsScript()" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-brand-600 text-white hover:bg-brand-700 transition">
+            <i class="fa-regular fa-copy mr-1"></i> Salin Kode
+          </button>
+        </div>
+        <p class="text-[11px] text-brand-800">
+          Buka Google Sheet baru &rarr; Menu <strong>Ekstensi</strong> &rarr; <strong>Apps Script</strong> &rarr; Hapus isi lama, tempel kode ini &rarr; Klik <strong>Terapkan (Deploy) &rarr; Web App</strong> (Akses: <em>Siapa saja / Anyone</em>).
+        </p>
+        <textarea id="appsScriptCode" readonly rows="5" class="w-full p-2.5 rounded-xl bg-white border border-brand-200 text-[10px] font-mono text-slate-700 focus:outline-none">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["ID", "Tanggal", "Pemasukan", "Pembelanjaan", "Laba Kotor", "Untung Pemilik (2%)", "Prive Rumah", "Untung Bersih", "Operasional (5%)", "Tabungan Modal", "Catatan"]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([data.id, data.date, data.pemasukan, data.pembelanjaan, data.labaKotor, data.untungKotor, data.rumah, data.untungBersih, data.operasional, data.tabunganModal, data.catatan]);
+  return ContentService.createTextOutput(JSON.stringify({"status":"success"})).setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: KONFIRMASI HAPUS ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-5 text-center space-y-4 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-trash-can"></i>
+      </div>
+      <div>
+        <h3 class="text-base font-bold text-slate-800" id="confirmTitle">Hapus Catatan?</h3>
+        <p class="text-xs text-slate-500 mt-1" id="confirmDesc">Data yang dihapus tidak dapat dikembalikan.</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>
+        <button id="confirmActionBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // --- STATE & DEFAULT CONFIGURATION ---
+    const STORAGE_KEY_DATA = 'warung_ledger_entries_v1';
+    const STORAGE_KEY_SETTINGS = 'warung_ledger_settings_v1';
+
+    const DEFAULT_SETTINGS = {
+      pin: '1234',
+      storeName: 'Buku Besar Warung',
+      baseAllocation: 750000, // Rp 750.000 patokan pemisahan
+      ownerPct: 2,            // 2% keuntungan bersih pemilik
+      opsPct: 5,              // 5% operasional warung
+      webhookUrl: '',
+      goldPrice: 1500000
+    };
+
+    let settings = { ...DEFAULT_SETTINGS };
+    let entries = [];
+    let currentPinBuffer = '';
+    let selectedMonth = new Date().getMonth(); // 0 - 11
+    let selectedYear = new Date().getFullYear();
+    let allocationChartInstance = null;
+
+    const MONTH_NAMES = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    // --- INITIALIZATION ---
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSettings();
+      loadEntries();
+      setupNetworkListeners();
+
+      // Set default input date to today (YYYY-MM-DD)
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('inputDate').value = `${yyyy}-${mm}-${dd}`;
+
+      populateSettingsUI();
+      updateLivePreview();
+    });
+
+    function loadSettings() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        if (saved) {
+          settings = { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.error('Gagal memuat pengaturan:', e);
+      }
+    }
+
+    function saveSettingsToStorage() {
+      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+    }
+
+    function loadEntries() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_DATA);
+        if (saved) {
+          entries = JSON.parse(saved);
+        } else {
+          // Buat 3 data contoh realistis untuk bulan berjalan agar langsung terlihat menarik
+          const now = new Date();
+          const y = now.getFullYear();
+          const m = String(now.getMonth() + 1).padStart(2, '0');
+          entries = [
+            {
+              id: 'sample-1',
+              isSample: true,
+              synced: false,
+              date: `${y}-${m}-01`,
+              pemasukan: 2450000,
+              pembelanjaan: 1650000,
+              rumah: 0,
+              catatan: 'Contoh: Penjualan ramai awal bulan'
+            },
+            {
+              id: 'sample-2',
+              isSample: true,
+              synced: false,
+              date: `${y}-${m}-02`,
+              pemasukan: 2100000,
+              pembelanjaan: 1350000,
+              rumah: 10000,
+              catatan: 'Contoh: Ambil beras 1kg & minyak untuk masak rumah'
+            },
+            {
+              id: 'sample-3',
+              isSample: true,
+              synced: false,
+              date: `${y}-${m}-03`,
+              pemasukan: 2600000,
+              pembelanjaan: 1700000,
+              rumah: 5000,
+              catatan: 'Contoh: Surplus laba kotor masuk tabungan modal'
+            }
+          ];
+          saveEntriesToStorage();
+        }
+      } catch (e) {
+        entries = [];
+      }
+    }
+
+    function saveEntriesToStorage() {
+      localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(entries));
+      updateUnsyncedIndicator();
+    }
+
+    // --- PIN SECURITY LOGIC ---
+    function enterPinDigit(digit) {
+      if (currentPinBuffer.length >= 4) return;
+      currentPinBuffer += digit;
+      updatePinDots();
+
+      if (currentPinBuffer.length === 4) {
+        setTimeout(() => {
+          if (currentPinBuffer === settings.pin) {
+            unlockApp();
+          } else {
+            showToast('PIN salah! Silakan coba lagi.', 'error');
+            currentPinBuffer = '';
+            updatePinDots();
+          }
+        }, 120);
+      }
+    }
+
+    function deletePinDigit() {
+      currentPinBuffer = currentPinBuffer.slice(0, -1);
+      updatePinDots();
+    }
+
+    function clearPin() {
+      currentPinBuffer = '';
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      const dots = document.getElementById('pinDots').children;
+      for (let i = 0; i < 4; i++) {
+        if (i < currentPinBuffer.length) {
+          dots[i].classList.add('bg-white', 'border-white', 'scale-110');
+          dots[i].classList.remove('border-white/60');
+        } else {
+          dots[i].classList.remove('bg-white', 'border-white', 'scale-110');
+          dots[i].classList.add('border-white/60');
+        }
+      }
+    }
+
+    function unlockApp() {
+      document.getElementById('pinScreen').classList.add('hidden');
+      document.getElementById('appContainer').classList.remove('hidden');
+      currentPinBuffer = '';
+      updatePinDots();
+      refreshAllViews();
+    }
+
+    function lockApp() {
+      document.getElementById('appContainer').classList.add('hidden');
+      document.getElementById('pinScreen').classList.remove('hidden');
+      currentPinBuffer = '';
+      updatePinDots();
+    }
+
+    // --- CORE CALCULATION ENGINE (LOGIKA PEMISAHAN DANA WARUNG) ---
+    function calculateBreakdown(pemasukan, pembelanjaan, rumah) {
+      const labaKotor = pemasukan - pembelanjaan;
+      const base = Number(settings.baseAllocation) || 750000;
+      const ownerRate = (Number(settings.ownerPct) || 2) / 100;
+      const opsRate = (Number(settings.opsPct) || 5) / 100;
+
+      // Jika laba kotor <= 0, tidak ada pembagian positif
+      if (labaKotor <= 0) {
+        return {
+          labaKotor,
+          basisAlokasi: 0,
+          untungKotor: 0,
+          untungBersih: -rumah,
+          operasional: 0,
+          tabunganModal: labaKotor, // minus jika rugi/kulakan besar hari itu
+          surplusLaba: 0,
+          isBelowBase: true
+        };
+      }
+
+      // Pos patokan (misal Rp 750.000, atau jika laba kotor di bawah 750rb maka dihitung proporsional dari laba kotor yang ada)
+      const basisAlokasi = Math.min(labaKotor, base);
+      const surplusLaba = Math.max(0, labaKotor - base);
+
+      const untungKotor = Math.round(basisAlokasi * ownerRate);
+      const operasional = Math.round(basisAlokasi * opsRate);
+
+      // Sisa dari pos patokan (misal 93% dari 750rb = 697.500) + seluruh kelebihan laba kotor di atas 750rb
+      const sisaBasis = basisAlokasi - untungKotor - operasional;
+      const tabunganModal = sisaBasis + surplusLaba;
+
+      // Keuntungan bersih pemilik dikurangi kebutuhan rumah tangga yang diambil dari warung
+      const untungBersih = untungKotor - rumah;
+
+      return {
+        labaKotor,
+        basisAlokasi,
+        untungKotor,
+        untungBersih,
+        operasional,
+        tabunganModal,
+        surplusLaba,
+        isBelowBase: labaKotor < base
+      };
+    }
+
+    // --- FORM & LIVE PREVIEW ---
+    function formatCurrencyInput(el) {
+      let raw = el.value.replace(/[^0-9]/g, '');
+      if (!raw) {
+        el.value = '';
+        return;
+      }
+      el.value = Number(raw).toLocaleString('id-ID');
+    }
+
+    function parseCurrency(str) {
+      if (!str) return 0;
+      return Number(String(str).replace(/[^0-9]/g, '')) || 0;
+    }
+
+    function formatIDR(num) {
+      const prefix = num < 0 ? '-Rp ' : 'Rp ';
+      return prefix + Math.abs(Math.round(num)).toLocaleString('id-ID');
+    }
+
+    function updateLivePreview() {
+      const pemasukan = parseCurrency(document.getElementById('inputPemasukan').value);
+      const pembelanjaan = parseCurrency(document.getElementById('inputPembelanjaan').value);
+      const rumah = parseCurrency(document.getElementById('inputRumah').value);
+
+      const res = calculateBreakdown(pemasukan, pembelanjaan, rumah);
+
+      document.getElementById('previewBaseLabel').textContent = `Patokan ${formatIDR(settings.baseAllocation)}`;
+      document.getElementById('prevPctUntung').textContent = settings.ownerPct;
+      document.getElementById('prevPctOps').textContent = settings.opsPct;
+
+      document.getElementById('prevLabaKotor').textContent = formatIDR(res.labaKotor);
+      document.getElementById('prevUntungKotor').textContent = formatIDR(res.untungKotor);
+      document.getElementById('prevUntungBersih').textContent = formatIDR(res.untungBersih);
+      document.getElementById('prevOperasional').textContent = formatIDR(res.operasional);
+      document.getElementById('prevTabungan').textContent = formatIDR(res.tabunganModal);
+
+      const warnBox = document.getElementById('prevWarningBox');
+      const warnText = document.getElementById('prevWarningText');
+
+      if (pemasukan > 0 && res.labaKotor < 0) {
+        warnBox.classList.remove('hidden');
+        warnText.textContent = 'Pembelanjaan hari ini lebih besar dari pemasukan (stok kulakan besar).';
+      } else if (pemasukan > 0 && res.isBelowBase) {
+        warnBox.classList.remove('hidden');
+        warnText.textContent = `Laba kotor di bawah ${formatIDR(settings.baseAllocation)}, persentase dihitung proporsional dari ${formatIDR(res.labaKotor)}.`;
+      } else if (res.surplusLaba > 0) {
+        warnBox.classList.remove('hidden');
+        warnText.textContent = `Ada kelebihan laba kotor ${formatIDR(res.surplusLaba)} di atas patokan, otomatis ditambahkan ke Tabungan Modal!`;
+      } else {
+        warnBox.classList.add('hidden');
+      }
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const date = document.getElementById('inputDate').value;
+      const pemasukan = parseCurrency(document.getElementById('inputPemasukan').value);
+      const pembelanjaan = parseCurrency(document.getElementById('inputPembelanjaan').value);
+      const rumah = parseCurrency(document.getElementById('inputRumah').value);
+      const catatan = document.getElementById('inputCatatan').value.trim();
+
+      if (!date) {
+        showToast('Pilih tanggal terlebih dahulu', 'error');
+        return;
+      }
+
+      const entryObj = {
+        id: editId || 'tx-' + Date.now(),
+        isSample: false,
+        synced: false,
+        date,
+        pemasukan,
+        pembelanjaan,
+        rumah,
+        catatan
+      };
+
+      if (editId) {
+        const idx = entries.findIndex(item => item.id === editId);
+        if (idx !== -1) entries[idx] = entryObj;
+        showToast('Catatan berhasil diperbarui!');
+      } else {
+        entries.unshift(entryObj);
+        showToast('Catatan harian tersimpan!');
+      }
+
+      // Sort by date descending
+      entries.sort((a, b) => b.date.localeCompare(a.date));
+      saveEntriesToStorage();
+
+      // Auto-send to Google Sheets if online & webhook is configured
+      if (navigator.onLine && settings.webhookUrl) {
+        pushEntryToGoogleSheet(entryObj);
+      }
+
+      // Switch month filter to the saved entry's month so user sees it immediately
+      const parts = date.split('-');
+      selectedYear = Number(parts[0]);
+      selectedMonth = Number(parts[1]) - 1;
+
+      resetForm();
+      refreshAllViews();
+      switchTab('dashboard');
+    }
+
+    function resetForm() {
+      document.getElementById('editId').value = '';
+      document.getElementById('inputPemasukan').value = '';
+      document.getElementById('inputPembelanjaan').value = '';
+      document.getElementById('inputRumah').value = '';
+      document.getElementById('inputCatatan').value = '';
+      document.getElementById('formTitle').textContent = 'Catat Keuangan Harian';
+      document.getElementById('submitBtnText').textContent = 'Simpan Catatan Hari Ini';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      updateLivePreview();
+    }
+
+    function editEntry(id) {
+      const item = entries.find(x => x.id === id);
+      if (!item) return;
+
+      document.getElementById('editId').value = item.id;
+      document.getElementById('inputDate').value = item.date;
+      document.getElementById('inputPemasukan').value = item.pemasukan.toLocaleString('id-ID');
+      document.getElementById('inputPembelanjaan').value = item.pembelanjaan.toLocaleString('id-ID');
+      document.getElementById('inputRumah').value = item.rumah ? item.rumah.toLocaleString('id-ID') : '';
+      document.getElementById('inputCatatan').value = item.catatan || '';
+
+      document.getElementById('formTitle').textContent = 'Revisi Catatan Harian';
+      document.getElementById('submitBtnText').textContent = 'Simpan Perubahan';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+      updateLivePreview();
+      switchTab('input');
+    }
+
+    let pendingDeleteId = null;
+    function confirmDeleteEntry(id) {
+      pendingDeleteId = id;
+      document.getElementById('confirmTitle').textContent = 'Hapus Catatan Ini?';
+      document.getElementById('confirmDesc').textContent = 'Rekap bulanan akan otomatis dihitung ulang setelah dihapus.';
+      document.getElementById('confirmActionBtn').onclick = () => {
+        entries = entries.filter(x => x.id !== pendingDeleteId);
+        saveEntriesToStorage();
+        refreshAllViews();
+        closeConfirmModal();
+        showToast('Catatan dihapus');
+      };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingDeleteId = null;
+    }
+
+    function clearSampleData() {
+      entries = entries.filter(x => !x.isSample);
+      saveEntriesToStorage();
+      refreshAllViews();
+      showToast('Data contoh berhasil dihapus');
+    }
+
+    // --- NAVIGATION & MONTH FILTER ---
+    function switchTab(tabName) {
+      const tabs = ['dashboard', 'input', 'history', 'tax', 'settings'];
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`nav-${t}`);
+        if (t !== 'input') {
+          btn.classList.remove('text-brand-600');
+          btn.classList.add('text-slate-400');
+          btn.querySelector('span').classList.remove('font-bold');
+        }
+      });
+
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      if (tabName !== 'input') {
+        const activeBtn = document.getElementById(`nav-${tabName}`);
+        activeBtn.classList.add('text-brand-600');
+        activeBtn.classList.remove('text-slate-400');
+        activeBtn.querySelector('span').classList.add('font-bold');
+      }
+
+      // Show month bar only on relevant tabs
+      const monthBar = document.getElementById('monthFilterBar');
+      if (tabName === 'dashboard' || tabName === 'history' || tabName === 'tax') {
+        monthBar.classList.remove('hidden');
+      } else {
+        monthBar.classList.add('hidden');
+      }
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'history') renderHistoryList();
+      if (tabName === 'tax') calculateTaxAndZakat();
+    }
+
+    function changeMonth(delta) {
+      selectedMonth += delta;
+      if (selectedMonth > 11) {
+        selectedMonth = 0;
+        selectedYear++;
+      } else if (selectedMonth < 0) {
+        selectedMonth = 11;
+        selectedYear--;
+      }
+      refreshAllViews();
+    }
+
+    function getFilteredMonthEntries() {
+      const prefix = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}`;
+      return entries.filter(item => item.date.startsWith(prefix));
+    }
+
+    function refreshAllViews() {
+      document.getElementById('currentMonthLabel').textContent = `${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
+      document.getElementById('headerStoreName').textContent = settings.storeName;
+
+      // Check sample data banner
+      const hasSample = entries.some(x => x.isSample);
+      document.getElementById('sampleBanner').classList.toggle('hidden', !hasSample);
+
+      renderDashboard();
+      renderHistoryList();
+      calculateTaxAndZakat();
+      updateUnsyncedIndicator();
+    }
+
+    // --- DASHBOARD RENDERING ---
+    function renderDashboard() {
+      const monthEntries = getFilteredMonthEntries();
+
+      let totPemasukan = 0;
+      let totPembelanjaan = 0;
+      let totLabaKotor = 0;
+      let totUntungKotor = 0;
+      let totUntungBersih = 0;
+      let totOperasional = 0;
+      let totTabunganModal = 0;
+      let totRumah = 0;
+
+      monthEntries.forEach(item => {
+        const calc = calculateBreakdown(item.pemasukan, item.pembelanjaan, item.rumah);
+        totPemasukan += item.pemasukan;
+        totPembelanjaan += item.pembelanjaan;
+        totLabaKotor += calc.labaKotor;
+        totUntungKotor += calc.untungKotor;
+        totUntungBersih += calc.untungBersih;
+        totOperasional += calc.operasional;
+        totTabunganModal += calc.tabunganModal;
+        totRumah += item.rumah;
+      });
+
+      document.getElementById('dashDaysCount').textContent = `${monthEntries.length} Hari Tercatat`;
+      document.getElementById('dashTabunganModal').textContent = formatIDR(totTabunganModal);
+      document.getElementById('dashPemasukan').textContent = formatIDR(totPemasukan);
+      document.getElementById('dashPembelanjaan').textContent = formatIDR(totPembelanjaan);
+      document.getElementById('dashLabaKotor').textContent = formatIDR(totLabaKotor);
+      document.getElementById('dashUntungBersih').textContent = formatIDR(totUntungBersih);
+      document.getElementById('dashUntungKotorNote').textContent = `Jatah ${settings.ownerPct}%: ${formatIDR(totUntungKotor)}`;
+      document.getElementById('dashOperasional').textContent = formatIDR(totOperasional);
+      document.getElementById('dashRumah').textContent = formatIDR(totRumah);
+
+      document.getElementById('badgePersenUntung').textContent = `${settings.ownerPct}% BERSIH`;
+      document.getElementById('badgePersenOps').textContent = `${settings.opsPct}% OPS`;
+
+      renderChart(totTabunganModal, totOperasional, Math.max(0, totUntungBersih), totRumah);
+    }
+
+    function renderChart(tabungan, operasional, untungBersih, rumah) {
+      const ctx = document.getElementById('allocationChart').getContext('2d');
+      if (allocationChartInstance) {
+        allocationChartInstance.destroy();
+      }
+
+      const hasData = (tabungan > 0 || operasional > 0 || untungBersih > 0 || rumah > 0);
+      const dataValues = hasData ? [Math.max(0, tabungan), operasional, untungBersih, rumah] : [1, 0, 0, 0];
+      const bgColors = hasData
+        ? ['#1d4ed8', '#0ea5e9', '#10b981', '#f43f5e']
+        : ['#e2e8f0', '#e2e8f0', '#e2e8f0', '#e2e8f0'];
+
+      allocationChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Tabungan Modal', 'Operasional (5%)', 'Untung Bersih', 'Kebutuhan Rumah'],
+          datasets: [{
+            data: dataValues,
+            backgroundColor: bgColors,
+            borderWidth: 2,
+            borderColor: '#ffffff',
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: {
+                boxWidth: 10,
+                usePointStyle: true,
+                pointStyle: 'circle',
+                font: { family: 'Inter', size: 11, weight: '600' },
+                color: '#334155'
+              }
+            },
+            tooltip: {
+              enabled: hasData,
+              callbacks: {
+                label: function(context) {
+                  return ' ' + context.label + ': ' + formatIDR(context.raw);
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // --- HISTORY LIST RENDERING ---
+    function renderHistoryList() {
+      const container = document.getElementById('historyList');
+      const query = (document.getElementById('searchHistory').value || '').toLowerCase();
+      const monthEntries = getFilteredMonthEntries().filter(item =>
+        item.date.includes(query) || (item.catatan && item.catatan.toLowerCase().includes(query))
+      );
+
+      if (monthEntries.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-100">
+            <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-500 flex items-center justify-center mx-auto mb-3 text-xl">
+              <i class="fa-regular fa-folder-open"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-700">Belum ada catatan di bulan ini</p>
+            <p class="text-xs text-slate-400 mt-1">Ketuk tombol "+" biru di bawah untuk mulai mencatat pemasukan & kulakan hari ini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = monthEntries.map(item => {
+        const calc = calculateBreakdown(item.pemasukan, item.pembelanjaan, item.rumah);
+        const dateObj = new Date(item.date + 'T00:00:00');
+        const formattedDate = dateObj.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+            <div class="flex items-start justify-between border-b border-slate-100 pb-2.5">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-800">${formattedDate}</span>
+                  ${item.isSample ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-brand-100 text-brand-700 font-bold">CONTOH</span>' : ''}
+                  ${item.synced ? '<i class="fa-solid fa-cloud-check text-emerald-500 text-xs" title="Tersinkron ke Google Sheet"></i>' : ''}
+                </div>
+                ${item.catatan ? `<p class="text-[11px] text-slate-500 mt-0.5"><i class="fa-regular fa-note-sticky mr-1"></i>${item.catatan}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="editEntry('${item.id}')" class="w-8 h-8 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-600 flex items-center justify-center text-xs transition" title="Edit">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button onclick="confirmDeleteEntry('${item.id}')" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs transition" title="Hapus">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="bg-slate-50 p-2 rounded-xl">
+                <span class="text-[10px] text-slate-400 block">Pemasukan</span>
+                <span class="font-bold text-slate-800">${formatIDR(item.pemasukan)}</span>
+              </div>
+              <div class="bg-slate-50 p-2 rounded-xl">
+                <span class="text-[10px] text-slate-400 block">Belanja</span>
+                <span class="font-bold text-amber-700">${formatIDR(item.pembelanjaan)}</span>
+              </div>
+              <div class="bg-blue-50/70 p-2 rounded-xl">
+                <span class="text-[10px] text-brand-600 block">Laba Kotor</span>
+                <span class="font-bold text-brand-700">${formatIDR(calc.labaKotor)}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-1 text-[11px]">
+              <div>
+                <span class="text-slate-400 block">Tabungan Modal</span>
+                <span class="font-bold text-brand-700">${formatIDR(calc.tabunganModal)}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Untung Bersih</span>
+                <span class="font-bold text-emerald-600">${formatIDR(calc.untungBersih)}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Ops (${settings.opsPct}%)</span>
+                <span class="font-semibold text-sky-700">${formatIDR(calc.operasional)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- TAX & ZAKAT CALCULATOR ---
+    function calculateTaxAndZakat() {
+      document.getElementById('taxYearLabel').textContent = selectedYear;
+
+      // 1. Omzet bulan terpilih
+      const monthEntries = getFilteredMonthEntries();
+      const monthOmzet = monthEntries.reduce((sum, x) => sum + x.pemasukan, 0);
+
+      // 2. Akumulasi seluruh tahun berjalan
+      const yearEntries = entries.filter(x => x.date.startsWith(String(selectedYear)));
+      const yearOmzet = yearEntries.reduce((sum, x) => sum + x.pemasukan, 0);
+
+      // Batas tidak kena pajak UMKM Orang Pribadi = Rp 500.000.000 / tahun
+      const threshold = 500000000;
+      const taxBadge = document.getElementById('taxStatusBadge');
+      let taxDue = 0;
+
+      if (yearOmzet > threshold) {
+        // PPh Final 0.5% dari omzet bulan ini (atau porsi di atas 500jt)
+        const taxableAmount = Math.min(monthOmzet, yearOmzet - threshold);
+        taxDue = Math.round(taxableAmount * 0.005);
+        taxBadge.textContent = 'WAJIB SETOR 0,5%';
+        taxBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+      } else {
+        taxDue = 0;
+        taxBadge.textContent = 'BEBAS PAJAK (<500JT)';
+        taxBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      }
+
+      document.getElementById('taxMonthOmzet').textContent = formatIDR(monthOmzet);
+      document.getElementById('taxYearOmzet').textContent = formatIDR(yearOmzet);
+      document.getElementById('taxAmountDue').textContent = formatIDR(taxDue);
+
+      // 3. Zakat Mal / Perdagangan (2.5% jika >= 85 gram emas)
+      const goldPrice = parseCurrency(document.getElementById('goldPriceInput').value) || 1500000;
+      const nisab = goldPrice * 85;
+
+      // Total seluruh akumulasi Tabungan Modal + Keuntungan Bersih dari seluruh catatan
+      let totalAccumulatedAsset = 0;
+      entries.forEach(item => {
+        const calc = calculateBreakdown(item.pemasukan, item.pembelanjaan, item.rumah);
+        totalAccumulatedAsset += Math.max(0, calc.tabunganModal) + Math.max(0, calc.untungBersih);
+      });
+
+      const zakatBadge = document.getElementById('zakatStatusBadge');
+      let zakatDue = 0;
+
+      if (totalAccumulatedAsset >= nisab) {
+        zakatDue = Math.round(totalAccumulatedAsset * 0.025);
+        zakatBadge.textContent = 'MENCAPAI NISAB';
+        zakatBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+      } else {
+        zakatDue = 0;
+        zakatBadge.textContent = 'BELUM NISAB';
+        zakatBadge.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+      }
+
+      document.getElementById('zakatNisabValue').textContent = formatIDR(nisab);
+      document.getElementById('zakatTotalAsset').textContent = formatIDR(totalAccumulatedAsset);
+      document.getElementById('zakatAmountDue').textContent = formatIDR(zakatDue);
+    }
+
+    // --- SETTINGS ---
+    function populateSettingsUI() {
+      document.getElementById('setStoreName').value = settings.storeName;
+      document.getElementById('setBaseAmount').value = Number(settings.baseAllocation).toLocaleString('id-ID');
+      document.getElementById('setOwnerPct').value = settings.ownerPct;
+      document.getElementById('setOpsPct').value = settings.opsPct;
+      document.getElementById('webhookUrlInput').value = settings.webhookUrl || '';
+    }
+
+    function saveSettings() {
+      const storeName = document.getElementById('setStoreName').value.trim() || 'Buku Besar Warung';
+      const baseAllocation = parseCurrency(document.getElementById('setBaseAmount').value) || 750000;
+      const ownerPct = parseFloat(document.getElementById('setOwnerPct').value) || 2;
+      const opsPct = parseFloat(document.getElementById('setOpsPct').value) || 5;
+
+      settings.storeName = storeName;
+      settings.baseAllocation = baseAllocation;
+      settings.ownerPct = ownerPct;
+      settings.opsPct = opsPct;
+
+      saveSettingsToStorage();
+      updateLivePreview();
+      refreshAllViews();
+      showToast('Pengaturan berhasil disimpan!');
+    }
+
+    function changePin() {
+      const newPin = document.getElementById('newPinInput').value.trim();
+      if (!/^\d{4}$/.test(newPin)) {
+        showToast('PIN harus terdiri dari 4 digit angka!', 'error');
+        return;
+      }
+      settings.pin = newPin;
+      saveSettingsToStorage();
+      document.getElementById('newPinInput').value = '';
+      showToast('PIN Pemilik berhasil diubah!');
+    }
+
+    // --- GOOGLE SHEETS SYNC & CSV EXPORT ---
+    function openSheetModal() {
+      document.getElementById('webhookUrlInput').value = settings.webhookUrl || '';
+      document.getElementById('sheetModal').classList.remove('hidden');
+    }
+
+    function closeSheetModal() {
+      document.getElementById('sheetModal').classList.add('hidden');
+    }
+
+    function saveWebhookUrl() {
+      settings.webhookUrl = document.getElementById('webhookUrlInput').value.trim();
+      saveSettingsToStorage();
+      showToast('URL Google Sheet tersimpan!');
+    }
+
+    function copyAppsScript() {
+      const textarea = document.getElementById('appsScriptCode');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      showToast('Kode Apps Script berhasil disalin!');
+    }
+
+    async function pushEntryToGoogleSheet(item) {
+      if (!settings.webhookUrl) return false;
+      const calc = calculateBreakdown(item.pemasukan, item.pembelanjaan, item.rumah);
+      const payload = {
+        id: item.id,
+        date: item.date,
+        pemasukan: item.pemasukan,
+        pembelanjaan: item.pembelanjaan,
+        labaKotor: calc.labaKotor,
+        untungKotor: calc.untungKotor,
+        rumah: item.rumah,
+        untungBersih: calc.untungBersih,
+        operasional: calc.operasional,
+        tabunganModal: calc.tabunganModal,
+        catatan: item.catatan || ''
+      };
+
+      try {
+        await fetch(settings.webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        item.synced = true;
+        saveEntriesToStorage();
+        return true;
+      } catch (err) {
+        console.warn('Gagal kirim ke Google Sheet (offline/error):', err);
+        return false;
+      }
+    }
+
+    async function syncAllToGoogleSheet() {
+      if (!settings.webhookUrl) {
+        showToast('Masukkan URL Google Apps Script terlebih dahulu!', 'error');
+        return;
+      }
+      if (!navigator.onLine) {
+        showToast('Anda sedang offline. Hubungkan internet untuk sinkron.', 'error');
+        return;
+      }
+
+      const unsynced = entries.filter(x => !x.synced);
+      if (unsynced.length === 0) {
+        showToast('Semua catatan sudah tersinkron!');
+        return;
+      }
+
+      showToast(`Mengirim ${unsynced.length} catatan ke Google Sheet...`);
+      for (const item of unsynced) {
+        await pushEntryToGoogleSheet(item);
+      }
+      refreshAllViews();
+      showToast('Sinkronisasi Google Sheet selesai!');
+    }
+
+    function updateUnsyncedIndicator() {
+      const hasUnsynced = entries.some(x => !x.synced && !x.isSample);
+      document.getElementById('unsyncedDot').classList.toggle('hidden', !hasUnsynced);
+    }
+
+    function exportToCSV() {
+      if (entries.length === 0) {
+        showToast('Belum ada data untuk diunduh', 'error');
+        return;
+      }
+
+      const headers = [
+        'Tanggal',
+        'Pemasukan (Omzet)',
+        'Pembelanjaan (Kulakan)',
+        'Laba Kotor',
+        `Hak Untung Pemilik (${settings.ownerPct}%)`,
+        'Pengeluaran Rumah (Prive)',
+        'Untung Bersih Pemilik',
+        `Biaya Operasional (${settings.opsPct}%)`,
+        'Tabungan Modal Barang',
+        'Catatan'
+      ];
+
+      const rows = entries.map(item => {
+        const c = calculateBreakdown(item.pemasukan, item.pembelanjaan, item.rumah);
+        return [
+          item.date,
+          item.pemasukan,
+          item.pembelanjaan,
+          c.labaKotor,
+          c.untungKotor,
+          item.rumah,
+          c.untungBersih,
+          c.operasional,
+          c.tabunganModal,
+          `"${(item.catatan || '').replace(/"/g, '""')}"`
+        ].join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Buku_Besar_Warung_${selectedYear}_${selectedMonth + 1}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('File CSV berhasil diunduh!');
+    }
+
+    // --- NETWORK STATUS & TOAST ---
+    function setupNetworkListeners() {
+      const updateStatus = () => {
+        const badge = document.getElementById('networkBadge');
+        const subtext = document.getElementById('syncStatusSubtext');
+        if (navigator.onLine) {
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online`;
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-medium flex items-center gap-1';
+          subtext.textContent = 'Terhubung • Siap sinkron ke Google Sheet';
+        } else {
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Offline`;
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 font-medium flex items-center gap-1';
+          subtext.textContent = 'Mode Offline • Data tetap tersimpan di HP';
+        }
+      };
+
+      window.addEventListener('online', () => {
+        updateStatus();
+        if (settings.webhookUrl) syncAllToGoogleSheet();
+      });
+      window.addEventListener('offline', updateStatus);
+      updateStatus();
+    }
+
+    let toastTimeout = null;
+    function showToast(message, type = 'success') {
+      const box = document.getElementById('toastBox');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastText');
+
+      text.textContent = message;
+      if (type === 'error') {
+        icon.className = 'fa-solid fa-circle-exclamation text-rose-400';
+      } else {
+        icon.className = 'fa-solid fa-circle-check text-emerald-400';
+      }
+
+      box.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
